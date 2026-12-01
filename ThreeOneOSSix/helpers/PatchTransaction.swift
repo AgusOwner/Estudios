@@ -298,30 +298,36 @@ enum PatchTransaction {
             }
             for (index, resolved) in resolvedRules.enumerated() {
                 try beforeWrite?(index)
-                let parentGrant = ContainerStore.grantContainerAccess(
-                    resolved.target.deletingLastPathComponent().path
-                )
-                if parentGrant >= 0 { targetGrants.append(parentGrant) }
-                if let backupCenter {
-                    try VerifiedFileWriter.write(
-                        resolved.rule.replacementData,
-                        to: resolved.target,
-                        feature: .patch,
-                        reason: "patch \(project.name)/\(resolved.rule.relativePath)",
-                        containerPath: roots[resolved.rule.bundleID]?.path,
-                        bundleID: resolved.rule.bundleID,
-                        center: backupCenter
-                    )
-                } else {
-                    try atomicWrite(
-                        resolved.rule.replacementData,
-                        to: resolved.target,
-                        preservingExistingAttributes: true,
-                        fileManager: fileManager
-                    )
-                }
-                guard try digestFile(resolved.target) == records[index].replacementDigest else {
-                    throw PatchPackageError.applyFailed
+                // Same grant + self-heal path as the other writers (file
+                // replace, MobileGestalt, file info): a writable grant, and on
+                // EPERM/EACCES drop the stale token cache, re-grant and retry
+                // once. The old one-shot read-only grant left a stale token
+                // behind, so Apply worked once and then failed until reinstall.
+                try SandboxAccess.withGrant(
+                    directory: resolved.target.deletingLastPathComponent().path,
+                    writable: true
+                ) {
+                    if let backupCenter {
+                        try VerifiedFileWriter.write(
+                            resolved.rule.replacementData,
+                            to: resolved.target,
+                            feature: .patch,
+                            reason: "patch \(project.name)/\(resolved.rule.relativePath)",
+                            containerPath: roots[resolved.rule.bundleID]?.path,
+                            bundleID: resolved.rule.bundleID,
+                            center: backupCenter
+                        )
+                    } else {
+                        try atomicWrite(
+                            resolved.rule.replacementData,
+                            to: resolved.target,
+                            preservingExistingAttributes: true,
+                            fileManager: fileManager
+                        )
+                    }
+                    guard try digestFile(resolved.target) == records[index].replacementDigest else {
+                        throw PatchPackageError.applyFailed
+                    }
                 }
             }
             journal.status = .applied
