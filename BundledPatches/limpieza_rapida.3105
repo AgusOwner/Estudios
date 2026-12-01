@@ -1,0 +1,28 @@
+// ============================================================
+//  limpieza_rapida.3105
+//  Patch 1/2 (3105): limpieza rápida de caché temporal (iOS)
+//  Borra Library/Caches, tmp y URLCache. No toca Documents,
+//  Keychain ni UserDefaults. Solo accede al sandbox propio.
+//  (Contenido Swift: copiar a un .swift para usar en Xcode)
+// ============================================================
+
+import Foundation
+
+enum LimpiezaRapida3105 {
+
+    static func ejecutar() {
+        let fm = FileManager.default
+        let carpetas: [URL] = [
+            fm.urls(for: .cachesDirectory, in: .userDomainMask).first,
+            URL(fileURLWithPath: NSTemporaryDirectory())
+        ].compactMap { $0 }
+
+        for carpeta in carpetas {
+            let items = (try? fm.contentsOfDirectory(at: carpeta, includingPropertiesForKeys: nil)) ?? []
+            items.forEach { try? fm.removeItem(at: $0) }
+        }
+        URLCache.shared.removeAllCachedResponses()
+    }
+}
+
+// Uso:  LimpiezaRapida3105.ejecutar()

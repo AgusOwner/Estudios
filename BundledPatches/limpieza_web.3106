@@ -1,0 +1,31 @@
+// ============================================================
+//  limpieza_web.3106
+//  Patch 1/2 (3106): limpieza de caché web (WKWebView)
+//  Borra SOLO caché de disco y memoria. NO borra cookies,
+//  localStorage ni sesiones, así que el usuario no pierde
+//  su inicio de sesión.
+//  (Contenido Swift: copiar a un .swift para usar en Xcode)
+// ============================================================
+
+import Foundation
+import WebKit
+
+enum LimpiezaWeb3106 {
+
+    static func ejecutar(completion: (() -> Void)? = nil) {
+        let tipos: Set<String> = [
+            WKWebsiteDataTypeDiskCache,
+            WKWebsiteDataTypeMemoryCache
+        ]
+        let desde = Date(timeIntervalSince1970: 0)
+
+        DispatchQueue.main.async {
+            WKWebsiteDataStore.default().removeData(ofTypes: tipos, modifiedSince: desde) {
+                URLCache.shared.removeAllCachedResponses()
+                completion?()
+            }
+        }
+    }
+}
+
+// Uso:  LimpiezaWeb3106.ejecutar { print("Caché web limpia") }
