@@ -101,7 +101,7 @@
 "patch.title" = "Patch";
 "patch.add" = "Thêm dự án patch";
 "patch.new" = "Tạo patch";
-"patch.import" = "Nhập .3106";
+"patch.import" = "Nhập .3106 / .3105";
 "patch.export" = "Xuất .3106";
 "patch.edit" = "Sửa";
 "patch.empty_title" = "Chưa có dự án patch";
