@@ -8,7 +8,9 @@ private enum PatchPackagePickerPolicy {
     static let packageType = UTType(filenameExtension: "3106")
         ?? UTType(filenameExtension: "3105")
         ?? .data
-    static let allowedContentTypes: [UTType] = [packageType, .data]
+    // Both package extensions are listed explicitly; `.data` keeps any file pickable.
+    static let allowedContentTypes: [UTType] =
+        ["3106", "3105"].compactMap { UTType(filenameExtension: $0) } + [.data]
     static let copiesSelectedDocument = true
 }
 
