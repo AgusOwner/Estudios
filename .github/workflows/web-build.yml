@@ -295,3 +295,6 @@ jobs:
         with:
           name: ipa-${{ github.run_id }}
           path: "FoxRank-*-unsigned.ipa"
+          # Se guarda más tiempo para que la IPA siga disponible en el panel.
+          retention-days: 30
+          if-no-files-found: error
