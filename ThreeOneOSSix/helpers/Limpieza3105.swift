@@ -1,15 +1,3 @@
-// ============================================================
-//  limpieza.3105
-//  Limpieza segura de caché temporal para la app 3105 (iOS)
-//
-//  - Solo accede al sandbox de la propia app.
-//  - Borra: Library/Caches, carpeta tmp y URLCache.
-//  - NO toca: Documents, Keychain, UserDefaults ni datos del usuario.
-//
-//  Nota: el contenido es Swift. Para usarlo en Xcode,
-//  copia el código a un archivo .swift (ej. Limpieza3105.swift).
-// ============================================================
-
 import Foundation
 
 enum Limpieza3105 {
@@ -67,20 +55,3 @@ enum Limpieza3105 {
         ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
     }
 }
-
-// ------------------------------------------------------------
-//  EJEMPLOS DE USO
-// ------------------------------------------------------------
-//
-//  // Borrar toda la caché temporal:
-//  let liberado = Limpieza3105.limpiarCacheTemporal()
-//  print("Espacio liberado: \(Limpieza3105.formatear(liberado))")
-//
-//  // Borrar solo archivos con más de 7 días:
-//  Limpieza3105.limpiarCacheTemporal(masAntiguosDe: 7)
-//
-//  // Desde un botón en SwiftUI:
-//  Button("Limpiar caché") {
-//      let liberado = Limpieza3105.limpiarCacheTemporal()
-//      mensaje = "Liberado: \(Limpieza3105.formatear(liberado))"
-//  }

@@ -205,6 +205,57 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build
 
+      # Comprueba que los parches que se pidieron (o todos, si no se eligió) estén
+      # DE VERDAD dentro de la app compilada y sean paquetes válidos. Así un parche
+      # que sale en la lista del panel pero no llegó a la IPA hace fallar el build
+      # con un mensaje claro, en vez de entregar una IPA sin él.
+      - name: Verify bundled patches
+        env:
+          PATCHES: ${{ inputs.patches }}
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          app = os.path.join(os.environ["RUNNER_TEMP"], "DerivedData/Build/Products/Release-iphoneos/FoxRank.app")
+          bundled = os.path.join(app, "BundledPatches")
+          magic = b"3105PATCH\0"
+          exts = (".3105", ".3106")
+
+          def packages(folder):
+              if not os.path.isdir(folder):
+                  return {}
+              out = {}
+              for f in sorted(os.listdir(folder)):
+                  full = os.path.join(folder, f)
+                  if f.startswith(".") or not os.path.isfile(full) or not f.lower().endswith(exts):
+                      continue
+                  with open(full, "rb") as fh:
+                      out[os.path.splitext(f)[0]] = fh.read(len(magic)) == magic
+              return out
+
+          in_app = packages(bundled)
+          print("Parches dentro de la app:")
+          for name, ok in in_app.items():
+              print(f"  - {name}: {'OK' if ok else 'NO es un paquete válido (la app lo ignorará)'}")
+          if not in_app:
+              print("  (ninguno)")
+
+          raw = os.environ.get("PATCHES", "").strip()
+          if raw == "__none__":
+              wanted = set()
+          elif raw:
+              wanted = {n for n in raw.split("|") if n}
+          else:
+              wanted = set(packages("BundledPatches").keys())   # todos los del repositorio
+
+          missing = sorted(wanted - set(in_app))
+          if missing:
+              sys.exit(f"ERROR: estos parches no quedaron dentro de la app: {missing}")
+          for name in sorted(wanted):
+              if not in_app[name]:
+                  print(f"::warning::{name} no es un paquete de parche válido; la app no lo cargará")
+          print(f"OK: {len(wanted)} parche(s) esperados, todos presentes en la app")
+          PY
+
       - name: Package unsigned IPA
         run: |
           APP="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/FoxRank.app"

@@ -11,7 +11,8 @@ import Foundation
 ///
 /// Es idempotente y se puede llamar en cada arranque: solo copia lo que falta
 /// o lo que cambió de tamaño, así que los paquetes nuevos de una build nueva
-/// aparecen sin reinstalar la app.
+/// aparecen sin reinstalar la app. Si una build trae otra versión de un paquete
+/// que ya se había sembrado y el usuario no tocó su copia, se actualiza sola.
 ///
 /// Si el usuario borra un paquete preinstalado desde "Installed", NO vuelve a
 /// aparecer solo (hay una marca en UserDefaults que recuerda qué ya se
@@ -43,6 +44,17 @@ enum BundledPatchSeeder {
         }
     }
 
+    /// Tamaño con el que se sembró cada paquete del bundle (nombre → bytes). Sirve
+    /// para saber si la copia instalada sigue SIN tocar: solo entonces una build
+    /// nueva puede reemplazarla por la versión nueva del mismo archivo. Si el
+    /// usuario editó su copia (el tamaño ya no coincide), no se pisa.
+    private static func seededSizesKey(for namespace: PatchLibraryNamespace) -> String {
+        switch namespace {
+        case .primary: return "argent.bundledpatches.sizes_v1"
+        case .fast: return "argent.bundledpatches.sizes_v1.fast"
+        }
+    }
+
     /// Devuelve cuántos paquetes se instalaron en esta pasada.
     @discardableResult
     static func seedIfNeeded(namespace: PatchLibraryNamespace = .primary) -> Int {
@@ -60,6 +72,9 @@ enum BundledPatchSeeder {
         var seeded = Set(UserDefaults.standard.stringArray(forKey: seededMarkerKey) ?? [])
         var installed = 0
         var markerChanged = false
+        let sizesKey = seededSizesKey(for: namespace)
+        var sizes = (UserDefaults.standard.dictionary(forKey: sizesKey) as? [String: Int]) ?? [:]
+        var sizesChanged = false
 
         for source in sources {
             let name = source.lastPathComponent
@@ -71,10 +86,41 @@ enum BundledPatchSeeder {
             guard !seeded.contains(identifier) else { continue }
 
             let destination = root.appendingPathComponent(name)
+            let sourceSize = fileSize(source) ?? -1
             if FileManager.default.fileExists(atPath: destination.path) {
+                let installedSize = fileSize(destination) ?? -1
+                if let recorded = sizes[name], recorded == installedSize, installedSize != sourceSize {
+                    // La copia instalada es la que sembramos y nadie la tocó, y
+                    // esta build trae otra versión del mismo archivo: se actualiza.
+                    // Se copia a un archivo temporal oculto y se intercambia, así
+                    // nunca queda el paquete a medias.
+                    let temp = root.appendingPathComponent(".\(name).seeding")
+                    do {
+                        try? FileManager.default.removeItem(at: temp)
+                        try FileManager.default.copyItem(at: source, to: temp)
+                        _ = try FileManager.default.replaceItemAt(destination, withItemAt: temp)
+                        installed += 1
+                        sizes[name] = sourceSize
+                        sizesChanged = true
+                        seeded.insert(identifier)
+                        markerChanged = true
+                        log("seeder: updated \(name)")
+                        markAsAuthorCopyIfPossible(destination, namespace: namespace)
+                    } catch {
+                        try? FileManager.default.removeItem(at: temp)
+                        log("seeder: failed to update \(name) — \(error.localizedDescription)")
+                    }
+                    continue
+                }
                 // Ya está instalado (p. ej. de una corrida parcial anterior,
-                // antes de que existiera esta marca). No lo tocamos, solo
-                // registramos que ya quedó cubierto.
+                // antes de que existiera esta marca) o es una copia que el
+                // usuario cambió. No lo tocamos, solo registramos que ya quedó
+                // cubierto. Si es idéntico al del bundle, se anota su tamaño
+                // para poder actualizarlo en builds futuras.
+                if sizes[name] == nil, installedSize == sourceSize {
+                    sizes[name] = sourceSize
+                    sizesChanged = true
+                }
                 seeded.insert(identifier)
                 markerChanged = true
                 continue
@@ -85,6 +131,8 @@ enum BundledPatchSeeder {
                 installed += 1
                 seeded.insert(identifier)
                 markerChanged = true
+                sizes[name] = sourceSize
+                sizesChanged = true
                 log("seeder: installed \(name)")
                 markAsAuthorCopyIfPossible(destination, namespace: namespace)
             } catch {
@@ -94,6 +142,9 @@ enum BundledPatchSeeder {
 
         if markerChanged {
             UserDefaults.standard.set(Array(seeded), forKey: seededMarkerKey)
+        }
+        if sizesChanged {
+            UserDefaults.standard.set(sizes, forKey: sizesKey)
         }
         if installed > 0 {
             log("seeder: \(installed) bundled package(s) installed")
