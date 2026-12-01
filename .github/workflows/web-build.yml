@@ -64,6 +64,13 @@ jobs:
           ref: ${{ inputs.assets_ref }}
           path: _assets
 
+      # Si se borraron todos los parches del repositorio, Git borra también la carpeta
+      # vacía y Xcode no la encontraría. Se asegura que exista.
+      - name: Asegurar carpeta BundledPatches
+        run: |
+          mkdir -p BundledPatches
+          [ -e BundledPatches/.gitkeep ] || touch BundledPatches/.gitkeep
+
       - name: Aplicar personalización del panel web
         env:
           APP_NAME: ${{ inputs.app_name }}
