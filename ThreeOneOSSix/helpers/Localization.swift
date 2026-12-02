@@ -21,7 +21,14 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 
     func text(_ key: String) -> String {
-        localizedBundle.localizedString(forKey: key, value: key, table: nil)
+        let raw = localizedBundle.localizedString(forKey: key, value: key, table: nil)
+        // Los .strings tienen "FoxRank" como marca de fábrica. El panel web solo
+        // cambia CFBundleDisplayName (el nombre bajo el icono), así que sin esto
+        // cualquier texto dentro de la app seguía diciendo "FoxRank" aunque se
+        // eligiera otro nombre al generar la IPA. AppBranding.name ya lee ese
+        // CFBundleDisplayName, así que esto cubre TODOS los textos de un jalón.
+        guard raw.contains("FoxRank") else { return raw }
+        return raw.replacingOccurrences(of: "FoxRank", with: AppBranding.name)
     }
 
     func text(_ key: String, _ arguments: CVarArg...) -> String {

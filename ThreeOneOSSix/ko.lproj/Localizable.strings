@@ -1561,7 +1561,7 @@
 "wifishare.pin_footer" = "PIN은 서버를 시작할 때마다 새로 생성되며 서버를 중지하면 무효가 됩니다. 브라우저 로그인 창에 두 값을 입력하세요.";
 "wifishare.requests" = "최근 요청";
 "wifishare.usage" = "명령줄";
-"wifishare.usage_curl" = "업로드: curl -u FoxRank:PIN -T ./file \"http://주소:포트/api/upload?path=file\"";
+"wifishare.usage_curl" = "업로드: curl -u 3106:PIN -T ./file \"http://주소:포트/api/upload?path=file\"";
 "wifishare.usage_footer" = "파일 하나는 /api/download?path=이름, 폴더 전체는 /api/zip?path=폴더명으로 받습니다. 이름이 겹치는 업로드는 덮어쓰지 않고 자동으로 이름을 바꿉니다.";
 "wifishare.entry" = "Wi-Fi 전송";
 "wifishare.entry_footer" = "케이블이나 클라우드 없이 같은 Wi-Fi에서 파일을 주고받습니다.";

@@ -1596,7 +1596,7 @@
 "wifishare.pin_footer" = "Mã PIN được tạo lại mỗi lần khởi động và mất hiệu lực khi dừng máy chủ. Nhập cả hai giá trị vào hộp đăng nhập của trình duyệt.";
 "wifishare.requests" = "Yêu cầu gần đây";
 "wifishare.usage" = "Dòng lệnh";
-"wifishare.usage_curl" = "Tải lên: curl -u FoxRank:PIN -T ./file \"http://ĐỊA_CHỈ:CỔNG/api/upload?path=file\"";
+"wifishare.usage_curl" = "Tải lên: curl -u 3106:PIN -T ./file \"http://ĐỊA_CHỈ:CỔNG/api/upload?path=file\"";
 "wifishare.usage_footer" = "Tải một tệp bằng /api/download?path=tên, hoặc cả thư mục bằng /api/zip?path=thư_mục. Tệp tải lên trùng tên sẽ được đổi tên chứ không ghi đè.";
 "wifishare.entry" = "Truyền qua Wi-Fi";
 "wifishare.entry_footer" = "Truyền tệp trong cùng mạng Wi-Fi, không cần cáp hay ổ đĩa đám mây.";
