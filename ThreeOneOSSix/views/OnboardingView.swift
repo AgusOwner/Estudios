@@ -85,7 +85,7 @@ struct OnboardingView: View {
                 .font(.title2.weight(.bold))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(language.text("onboarding.versions_subtitle").replacingOccurrences(of: "FoxRank", with: AppBranding.name))
+            Text(language.text("onboarding.versions_subtitle"))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

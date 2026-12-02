@@ -1596,7 +1596,7 @@
 "wifishare.pin_footer" = "密码每次启用都会重新生成，退出本页即停止服务。浏览器弹出的登录框里填这两项。";
 "wifishare.requests" = "最近请求";
 "wifishare.usage" = "命令行用法";
-"wifishare.usage_curl" = "上传：curl -u FoxRank:PIN -T ./file \"http://地址:端口/api/upload?path=file\"";
+"wifishare.usage_curl" = "上传：curl -u 3106:PIN -T ./file \"http://地址:端口/api/upload?path=file\"";
 "wifishare.usage_footer" = "下载单文件用 /api/download?path=名字，打包整个目录用 /api/zip?path=目录名。同名上传会自动改名，不会覆盖已有文件。";
 "wifishare.entry" = "Wi-Fi 互传";
 "wifishare.entry_footer" = "在同一 Wi-Fi 下用浏览器传输文件，无需数据线或云盘。";
