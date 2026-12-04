@@ -194,11 +194,11 @@ jobs:
           if discord:
               # El mismo campo sirve para Discord o para WhatsApp (https://wa.me/<número>)
               if re.fullmatch(r"https://wa\.me/[0-9]{8,15}", discord):
-                  sub_once(GATE, r"https://discord\.gg/[A-Za-z0-9_-]+", discord, "enlace de WhatsApp")
-                  sub_once(GATE, r'Text\("DISCORD"\)', 'Text("WHATSAPP")', "texto del botón")
-                  sub_once(GATE, r'Image\(systemName: "bubble\.left\.and\.bubble\.right\.fill"\)', 'Image(systemName: "phone.fill")', "icono del botón")
+                  sub_once(GATE, r'static let communityLink\s*=\s*"[^"]*"', f'static let communityLink  = "{discord}"', "enlace de WhatsApp")
+                  sub_once(GATE, r'static let communityText\s*=\s*"[^"]*"', 'static let communityText  = "WHATSAPP"', "texto del botón WhatsApp")
+                  sub_once(GATE, r'static let communityIcon\s*=\s*"[^"]*"', 'static let communityIcon  = "phone.fill"', "icono del botón WhatsApp")
               elif re.fullmatch(r"https://(www\.)?discord\.gg/[A-Za-z0-9_-]+|https://discord\.com/invite/[A-Za-z0-9_-]+", discord):
-                  sub_once(GATE, r"https://discord\.gg/[A-Za-z0-9_-]+", discord, "discord")
+                  sub_once(GATE, r'static let communityLink\s*=\s*"[^"]*"', f'static let communityLink  = "{discord}"', "discord")
               else:
                   sys.exit("ERROR: el enlace de contacto no es un invite de Discord ni un wa.me válido")
 
@@ -213,8 +213,8 @@ jobs:
           ]
           for env_key, value, swift_field, label in screen_fields:
               if value:
-                  if len(value) > 100 or re.search(r"[\x00-\x1f]", value):
-                      sys.exit(f"ERROR: {env_key} invalido (max. 100 caracteres, sin saltos de linea)")
+                  if len(value) > 120 or re.search(r"[\x00-\x1f]", value):
+                      sys.exit(f"ERROR: {env_key} invalido (max. 120 caracteres, sin saltos de linea)")
                   esc = escape_swift(value)
                   pattern = rf'static let {swift_field}\s*=\s*"[^"]*"'
                   repl = f'static let {swift_field:<14s} = "{esc}"'
