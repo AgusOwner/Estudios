@@ -105,35 +105,34 @@ struct LicenseGateView: View {
     @State private var showContent = false
 
     var body: some View {
-        ZStack {
-            // ── Atmospheric background ──────────────────────────────
-            atmosphericBackground
+        // El fondo va en .background (no dentro de un ZStack): sus círculos de
+        // 400-500 pt NO deben influir en el ancho del contenido, si no la
+        // tarjeta se sale de la pantalla por ambos lados.
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 0) {
+                Spacer(minLength: 60)
 
-            // ── Content ─────────────────────────────────────────────
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 0) {
-                    Spacer(minLength: 60)
+                // App logo
+                AppLogo(size: 80)
+                    .shadow(color: AppTheme.accent.opacity(0.5), radius: 16, y: 4)
+                    .padding(.bottom, 8)
 
-                    // App logo
-                    AppLogo(size: 80)
-                        .shadow(color: AppTheme.accent.opacity(0.5), radius: 16, y: 4)
-                        .padding(.bottom, 8)
+                Text(AppBranding.name.uppercased())
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.5))
+                    .tracking(6)
+                    .padding(.bottom, 32)
 
-                    Text(AppBranding.name.uppercased())
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.5))
-                        .tracking(6)
-                        .padding(.bottom, 32)
+                // ── Glass card ───────────────────────────────────
+                glassCard
+                    .padding(.horizontal, 24)
 
-                    // ── Glass card ───────────────────────────────────
-                    glassCard
-                        .padding(.horizontal, 24)
-
-                    Spacer(minLength: 40)
-                }
-                .frame(minHeight: UIScreen.main.bounds.height)
+                Spacer(minLength: 40)
             }
+            .frame(maxWidth: .infinity)
+            .frame(minHeight: UIScreen.main.bounds.height)
         }
+        .background(atmosphericBackground.ignoresSafeArea())
         .onAppear {
             if errorMessage == nil { errorMessage = initialMessage }
             withAnimation(.easeOut(duration: 0.6).delay(0.1)) {
