@@ -33,6 +33,7 @@ struct PatchProjectsView: View {
     @State private var wallpaperImportFeedback: WallpaperImportFeedback?
     @State private var wallpaperPendingDeletion: WallpaperStagedPackage?
     @State private var isImportingWallpapers = false
+    @State private var showSandboxDiagnostics = false
     @State private var showSimulatedWallpaperDetail = false
     @State private var simulatedWallpaperDetailGate = OneShotPresentationGate()
     let onOpenSettings: () -> Void
@@ -194,6 +195,17 @@ struct PatchProjectsView: View {
                                 systemImage: "photo.badge.plus"
                             )
                         }
+                        if SandboxAccess.backend == .worseQuery {
+                            Divider()
+                            Button {
+                                showSandboxDiagnostics = true
+                            } label: {
+                                Label(
+                                    language.text("patch.sandbox_diagnostics"),
+                                    systemImage: "stethoscope"
+                                )
+                            }
+                        }
                     } label: {
                         if store.isBusy || isImportingWallpapers {
                             ProgressView()
@@ -308,6 +320,9 @@ struct PatchProjectsView: View {
                         onApplied: reloadWallpaperPackages
                     )
                 }
+            }
+            .navigationDestination(isPresented: $showSandboxDiagnostics) {
+                SandboxDiagnosticsView()
             }
             .onChange(of: draftCoordinator.importRequest?.id) { _ in
                 consumeExternalImport()
