@@ -221,6 +221,10 @@
 "patch.error.apply_reset_failed" = "Đặt lại bộ nhớ truy cập thất bại. Hãy thử lại hoặc khởi động lại ứng dụng.";
 "patch.error.detail_label" = "Chi tiết kỹ thuật:";
 "patch.error.copy_detail" = "Sao chép chi tiết";
+"patch.error.suggest_reinstall" = "Sửa chữa tự động không thể khắc phục sandbox. Hãy thử xóa và cài lại ứng dụng — ít ảnh hưởng hơn khôi phục cài đặt gốc và thường giải quyết các vấn đề sandbox dai dẳng.";
+"patch.applied_after_repair" = "Sandbox đã được tự động sửa chữa và patch đã được áp dụng thành công.";
+"patch.restored_after_repair" = "Sandbox đã được tự động sửa chữa và file gốc đã được khôi phục thành công.";
+"patch.reset_after_repair" = "Sandbox đã được tự động sửa chữa và các file đã được đặt lại thành công.";
 "patch.error.restore" = "Không thể khôi phục file gốc an toàn. App không ghi đè đích chưa được xác minh.";
 "patch.error.reset" = "Không thể đặt lại file theo trạng thái của gói. Mọi thay đổi dở dang đã được rollback.";
 "patch.error.invalid_import_link" = "Liên kết nhập patch không hợp lệ. Hãy dùng liên kết HTTPS an toàn tới gói .3106.";

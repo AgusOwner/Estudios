@@ -13,13 +13,17 @@ struct PatchStoreAlert: Identifiable {
     /// alert message so the user can copy it for diagnosis instead of seeing
     /// only the generic "could not be applied" text.
     var errorDetail: String?
+    /// When true, the deep repair failed and the most likely fix is
+    /// reinstalling the app (less drastic than a factory reset).
+    var suggestsReinstall: Bool = false
 
-    init(titleKey: String, messageKey: String, messageArgument: String? = nil, offersAccessCacheReset: Bool = false, errorDetail: String? = nil) {
+    init(titleKey: String, messageKey: String, messageArgument: String? = nil, offersAccessCacheReset: Bool = false, errorDetail: String? = nil, suggestsReinstall: Bool = false) {
         self.titleKey = titleKey
         self.messageKey = messageKey
         self.messageArgument = messageArgument
         self.offersAccessCacheReset = offersAccessCacheReset
         self.errorDetail = errorDetail
+        self.suggestsReinstall = suggestsReinstall
     }
 
     func message(language: AppLanguage) -> String {
@@ -31,6 +35,9 @@ struct PatchStoreAlert: Identifiable {
         }
         if let errorDetail, !errorDetail.isEmpty {
             base += "\n\n" + language.text("patch.error.detail_label") + "\n" + errorDetail
+        }
+        if suggestsReinstall {
+            base += "\n\n" + language.text("patch.error.suggest_reinstall")
         }
         return base
     }
