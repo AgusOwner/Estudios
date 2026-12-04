@@ -125,10 +125,17 @@ struct PatchProjectsView: View {
                         searchEmptyState
                             .listRowSeparator(.hidden)
                     } else {
+                        Section {
+                            headerCard
+                                .listRowBackground(rowCardBackground)
+                                .listRowSeparator(.hidden)
+                        }
                         if !filteredItems.isEmpty {
                             Section(language.text("patch.title")) {
                                 ForEach(filteredItems) { item in
                                     itemRow(item)
+                                        .listRowBackground(rowCardBackground)
+                                        .listRowSeparator(.hidden)
                                 }
                                 .onDelete { offsets in
                                     offsets.map { filteredItems[$0] }.forEach(store.delete)
@@ -170,6 +177,18 @@ struct PatchProjectsView: View {
                     }
                 }
                 .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
+                .background(
+                    ZStack {
+                        Color.black
+                        LinearGradient(
+                            colors: [AppTheme.accent.opacity(0.16), .clear],
+                            startPoint: .top,
+                            endPoint: .center
+                        )
+                    }
+                    .ignoresSafeArea()
+                )
             }
             .navigationTitle(navigationTitleOverride ?? language.text("tab.installed"))
             .navigationBarTitleDisplayMode(.inline)
@@ -444,12 +463,57 @@ struct PatchProjectsView: View {
             }
             .buttonStyle(.plain)
         } else {
-            NavigationLink {
-                PatchProjectDetailView(store: store, projectID: item.id, namespace: namespace)
-            } label: {
-                PatchProjectRow(item: item, language: language)
-            }
+            PatchProjectDetailView(
+                store: store,
+                projectID: item.id,
+                namespace: namespace,
+                compact: true
+            )
         }
+    }
+
+    private var rowCardBackground: some View {
+        RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .fill(AppTheme.accent.opacity(0.07))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(AppTheme.accent.opacity(0.2), lineWidth: 1)
+            )
+            .padding(.vertical, 3)
+    }
+
+    private var headerCard: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(AppBranding.name.uppercased())
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .tracking(3)
+                    .foregroundStyle(AppTheme.accent.opacity(0.85))
+                Text(navigationTitleOverride ?? language.text("home.card.patches"))
+                    .font(.system(size: 28, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                Text(language.text(namespace == .fast ? "home.card.patches2_detail" : "home.card.patches_detail"))
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.6))
+                    .padding(.top, 2)
+            }
+            Spacer(minLength: 8)
+            Image(systemName: "bolt.shield.fill")
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(AppTheme.accent)
+                .frame(width: 52, height: 52)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(AppTheme.accent.opacity(0.14))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(AppTheme.accent.opacity(0.25), lineWidth: 1)
+                )
+        }
+        .padding(18)
     }
 
     private var emptyState: some View {
@@ -675,6 +739,8 @@ private struct PatchProjectDetailView: View {
     @ObservedObject var store: PatchProjectStore
     let projectID: UUID
     var namespace: PatchLibraryNamespace = .primary
+    /// true = fila con interruptor para la lista (reusa apply/restore de esta vista)
+    var compact: Bool = false
     @State private var showEditor = false
     @State private var editingRule: PatchRule?
     @State private var showApplyConfirmation = false
@@ -699,6 +765,168 @@ private struct PatchProjectDetailView: View {
     }
 
     var body: some View {
+        Group {
+            if compact {
+                toggleCard
+            } else {
+                listContent
+            }
+        }
+        .confirmationDialog(
+            language.text("patch.apply_confirm_title"),
+            isPresented: $showApplyConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button(language.text("patch.apply")) { apply() }
+            Button(language.text("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(language.text("patch.apply_confirm_message"))
+        }
+        .confirmationDialog(
+            language.text("patch.restore_confirm_title"),
+            isPresented: $showRestoreConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button(language.text("patch.restore"), role: .destructive) { prepareRestore() }
+            Button(language.text("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(language.text("patch.restore_confirm_message"))
+        }
+        .confirmationDialog(
+            language.text("patch.restore_changed_title"),
+            isPresented: $showChangedRestoreConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button(language.text("patch.restore_changed_action"), role: .destructive) {
+                restore(allowChangedTargets: true)
+            }
+            Button(language.text("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(changedRestoreMessage)
+        }
+        .confirmationDialog(
+            language.text("patch.reset_confirm_title"),
+            isPresented: $showResetConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button(language.text("patch.reset"), role: .destructive) { resetToAppliedState() }
+            Button(language.text("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(language.text("patch.reset_confirm_message"))
+        }
+        .alert(item: $actionAlert) { alert in
+            if alert.offersAccessCacheReset {
+                return Alert(
+                    title: Text(language.text(alert.titleKey)),
+                    message: Text(alert.message(language: language)),
+                    primaryButton: .default(Text(language.text("sandbox.diag.reset_access_cache"))) {
+                        resetAccessCache()
+                    },
+                    secondaryButton: .default(Text(language.text(alert.errorDetail != nil ? "patch.error.copy_detail" : "common.ok"))) {
+                        if let detail = alert.errorDetail {
+                            copyErrorDetail(detail)
+                        }
+                    }
+                )
+            }
+            if alert.errorDetail != nil {
+                return Alert(
+                    title: Text(language.text(alert.titleKey)),
+                    message: Text(alert.message(language: language)),
+                    primaryButton: .default(Text(language.text("patch.error.copy_detail"))) {
+                        if let detail = alert.errorDetail {
+                            copyErrorDetail(detail)
+                        }
+                    },
+                    secondaryButton: .cancel(Text(language.text("common.ok")))
+                )
+            }
+            return Alert(
+                title: Text(language.text(alert.titleKey)),
+                message: Text(alert.message(language: language)),
+                dismissButton: .default(Text(language.text("common.ok")))
+            )
+        }
+    }
+
+    /// Fila estilo "opción": icono, título, subtítulo e interruptor.
+    /// Encender = Apply patch (con su confirmación); apagar = Restore original.
+    private var toggleCard: some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 12) {
+                Image(systemName: "shippingbox.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(AppTheme.accent)
+                    .frame(width: 44, height: 44)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(AppTheme.accent.opacity(0.14))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(AppTheme.accent.opacity(0.25), lineWidth: 1)
+                    )
+                Rectangle()
+                    .fill(Color.white.opacity(0.12))
+                    .frame(width: 1, height: 36)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(item?.project?.name ?? language.text("patch.locked_project"))
+                        .font(.body.weight(.bold))
+                        .lineLimit(1)
+                    Text(toggleSubtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            if isWorking {
+                ProgressView()
+            } else {
+                Toggle("", isOn: toggleBinding)
+                    .labelsHidden()
+                    .tint(AppTheme.accent)
+            }
+        }
+        .padding(.vertical, 6)
+        // Tocar el texto abre el detalle completo (como antes); el interruptor
+        // sigue funcionando por separado.
+        .background(
+            NavigationLink {
+                PatchProjectDetailView(store: store, projectID: projectID, namespace: namespace)
+            } label: {
+                EmptyView()
+            }
+            .opacity(0)
+        )
+    }
+
+    private var toggleBinding: Binding<Bool> {
+        Binding(
+            get: { receipt != nil },
+            set: { turnOn in
+                if turnOn {
+                    showApplyConfirmation = true
+                } else {
+                    showRestoreConfirmation = true
+                }
+            }
+        )
+    }
+
+    private var toggleSubtitle: String {
+        if let author = item?.project?.author, !author.isEmpty {
+            return language.text("patch.by_author", author)
+        }
+        return language.text(
+            (item?.summary.schemaVersion ?? 1) >= 2
+                ? "patch.workspace_items_count"
+                : "patch.rules_count",
+            Int64((item?.project?.rules.count ?? 0) + (item?.project?.directories.count ?? 0))
+        )
+    }
+
+    private var listContent: some View {
         List {
             if let item, let project = item.project {
                 Section(language.text("patch.information")) {
@@ -884,81 +1112,6 @@ private struct PatchProjectDetailView: View {
             PatchRuleEditorView(rule: rule) { updatedRule in
                 updateRule(updatedRule)
             }
-        }
-        .confirmationDialog(
-            language.text("patch.apply_confirm_title"),
-            isPresented: $showApplyConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button(language.text("patch.apply")) { apply() }
-            Button(language.text("common.cancel"), role: .cancel) {}
-        } message: {
-            Text(language.text("patch.apply_confirm_message"))
-        }
-        .confirmationDialog(
-            language.text("patch.restore_confirm_title"),
-            isPresented: $showRestoreConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button(language.text("patch.restore"), role: .destructive) { prepareRestore() }
-            Button(language.text("common.cancel"), role: .cancel) {}
-        } message: {
-            Text(language.text("patch.restore_confirm_message"))
-        }
-        .confirmationDialog(
-            language.text("patch.restore_changed_title"),
-            isPresented: $showChangedRestoreConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button(language.text("patch.restore_changed_action"), role: .destructive) {
-                restore(allowChangedTargets: true)
-            }
-            Button(language.text("common.cancel"), role: .cancel) {}
-        } message: {
-            Text(changedRestoreMessage)
-        }
-        .confirmationDialog(
-            language.text("patch.reset_confirm_title"),
-            isPresented: $showResetConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button(language.text("patch.reset"), role: .destructive) { resetToAppliedState() }
-            Button(language.text("common.cancel"), role: .cancel) {}
-        } message: {
-            Text(language.text("patch.reset_confirm_message"))
-        }
-        .alert(item: $actionAlert) { alert in
-            if alert.offersAccessCacheReset {
-                return Alert(
-                    title: Text(language.text(alert.titleKey)),
-                    message: Text(alert.message(language: language)),
-                    primaryButton: .default(Text(language.text("sandbox.diag.reset_access_cache"))) {
-                        resetAccessCache()
-                    },
-                    secondaryButton: .default(Text(language.text(alert.errorDetail != nil ? "patch.error.copy_detail" : "common.ok"))) {
-                        if let detail = alert.errorDetail {
-                            copyErrorDetail(detail)
-                        }
-                    }
-                )
-            }
-            if alert.errorDetail != nil {
-                return Alert(
-                    title: Text(language.text(alert.titleKey)),
-                    message: Text(alert.message(language: language)),
-                    primaryButton: .default(Text(language.text("patch.error.copy_detail"))) {
-                        if let detail = alert.errorDetail {
-                            copyErrorDetail(detail)
-                        }
-                    },
-                    secondaryButton: .cancel(Text(language.text("common.ok")))
-                )
-            }
-            return Alert(
-                title: Text(language.text(alert.titleKey)),
-                message: Text(alert.message(language: language)),
-                dismissButton: .default(Text(language.text("common.ok")))
-            )
         }
         .sheet(item: $shareRequest) { request in
             PatchActivityView(items: [request.url])
