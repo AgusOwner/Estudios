@@ -735,7 +735,7 @@
 "home.section.apps" = "앱 및 패치";
 "home.section.data" = "데이터 및 도구";
 "home.section.about" = "정보";
-"home.card.patches" = "패치 프로젝트";
+"home.card.patches" = "기능";
 "home.card.patches_detail" = ".3106 패치 생성, 가져오기 및 적용";
 "home.card.patches2" = "PATCHES 2.0";
 "home.card.patches2_detail" = "빠른 적용/복원, 백업 스냅샷 없음 (3105 방식)";
