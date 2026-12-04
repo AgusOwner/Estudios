@@ -129,6 +129,9 @@ struct LicenseGateView: View {
 
                 Spacer(minLength: 40)
             }
+            // Reserva espacio vacío abajo: los dos Spacer se reparten el resto
+            // y el bloque (logo + tarjeta) sube ~45 pt en vez de quedar al centro.
+            .padding(.bottom, 90)
             .frame(maxWidth: .infinity)
             .frame(minHeight: UIScreen.main.bounds.height)
         }
