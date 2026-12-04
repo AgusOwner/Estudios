@@ -11,6 +11,7 @@ struct ContentView: View {
     @State private var tabNavigation: AppTabNavigationState
     @State private var showSettings = false
     @State private var showLogs = false
+    @State private var showSandboxDiagnostics = false
     @State private var showAppGroupAlert = false
     @StateObject private var scanCoordinator = ScanCoordinator()
     @EnvironmentObject private var appState: AppState
@@ -78,6 +79,25 @@ struct ContentView: View {
         .environmentObject(scanCoordinator)
         .sheet(isPresented: $showSettings) { SettingsView() }
         .sheet(isPresented: $showLogs) { LogView() }
+        .sheet(isPresented: $showSandboxDiagnostics) {
+            NavigationStack {
+                SandboxDiagnosticsView()
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .navigationBarLeading) {
+                            Button {
+                                showSandboxDiagnostics = false
+                            } label: {
+                                Image(systemName: "xmark")
+                            }
+                        }
+                    }
+            }
+            .environment(\.appLanguage, language)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .openSandboxDiagnostics)) { _ in
+            showSandboxDiagnostics = true
+        }
         .sheet(isPresented: $scanCoordinator.isPresented) {
             ScanProgressSheet()
                 .environmentObject(scanCoordinator)

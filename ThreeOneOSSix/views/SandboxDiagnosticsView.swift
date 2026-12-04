@@ -1,5 +1,11 @@
 import SwiftUI
 
+extension Notification.Name {
+    /// Lo publica el menú de la rueda dentada (AppUtilityToolbar); ContentView
+    /// abre Sandbox diagnostics en una hoja.
+    static let openSandboxDiagnostics = Notification.Name("openSandboxDiagnostics")
+}
+
 /// Settings-page diagnostics surface for the sandbox grant chain (spec
 /// 02-00-ios27-grant-hardening, F-01/D-06): real-time probe, the recent
 /// grant ring, and a paste-ready export for remote attribution. Modeled

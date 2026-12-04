@@ -1037,6 +1037,16 @@ struct AppUtilityToolbar: ToolbarContent {
                         systemImage: "apple.terminal"
                     )
                 }
+                // Atajo a Sandbox diagnostics (probar acceso / Reset Access Cache)
+                // disponible desde cualquier pantalla; ContentView presenta la hoja.
+                Button {
+                    NotificationCenter.default.post(name: .openSandboxDiagnostics, object: nil)
+                } label: {
+                    Label(
+                        language.text("sandbox.diag.title"),
+                        systemImage: "stethoscope"
+                    )
+                }
             } label: {
                 Image(systemName: "gearshape")
             }
