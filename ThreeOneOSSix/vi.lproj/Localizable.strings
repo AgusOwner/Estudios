@@ -103,6 +103,7 @@
 "patch.new" = "Tạo patch";
 "patch.import" = "Nhập .3106 / .3105";
 "patch.export" = "Xuất .3106";
+"patch.sandbox_diagnostics" = "Chẩn đoán Sandbox";
 "patch.edit" = "Sửa";
 "patch.empty_title" = "Chưa có dự án patch";
 "patch.empty_message" = "Tạo dự án mới hoặc nhập một gói .3106.";
@@ -218,6 +219,8 @@
 "patch.error.apply" = "Không thể áp dụng patch. Mọi file đã ghi trước đó đã được rollback.";
 "patch.error.apply_reset_done" = "Đã đặt lại bộ nhớ truy cập. Hãy thử áp dụng bản vá lại.";
 "patch.error.apply_reset_failed" = "Đặt lại bộ nhớ truy cập thất bại. Hãy thử lại hoặc khởi động lại ứng dụng.";
+"patch.error.detail_label" = "Chi tiết kỹ thuật:";
+"patch.error.copy_detail" = "Sao chép chi tiết";
 "patch.error.restore" = "Không thể khôi phục file gốc an toàn. App không ghi đè đích chưa được xác minh.";
 "patch.error.reset" = "Không thể đặt lại file theo trạng thái của gói. Mọi thay đổi dở dang đã được rollback.";
 "patch.error.invalid_import_link" = "Liên kết nhập patch không hợp lệ. Hãy dùng liên kết HTTPS an toàn tới gói .3106.";

@@ -844,6 +844,14 @@ private struct PatchProjectDetailView: View {
                         actionLabel("patch.export", systemImage: "square.and.arrow.up")
                     }
                     .disabled(isWorking)
+
+                    if SandboxAccess.backend == .worseQuery {
+                        NavigationLink {
+                            SandboxDiagnosticsView()
+                        } label: {
+                            actionLabel("patch.sandbox_diagnostics", systemImage: "stethoscope")
+                        }
+                    }
                 } footer: {
                     Text(language.text("patch.apply_footer"))
                 }
@@ -926,6 +934,22 @@ private struct PatchProjectDetailView: View {
                     message: Text(alert.message(language: language)),
                     primaryButton: .default(Text(language.text("sandbox.diag.reset_access_cache"))) {
                         resetAccessCache()
+                    },
+                    secondaryButton: .default(Text(language.text(alert.errorDetail != nil ? "patch.error.copy_detail" : "common.ok"))) {
+                        if let detail = alert.errorDetail {
+                            copyErrorDetail(detail)
+                        }
+                    }
+                )
+            }
+            if alert.errorDetail != nil {
+                return Alert(
+                    title: Text(language.text(alert.titleKey)),
+                    message: Text(alert.message(language: language)),
+                    primaryButton: .default(Text(language.text("patch.error.copy_detail"))) {
+                        if let detail = alert.errorDetail {
+                            copyErrorDetail(detail)
+                        }
                     },
                     secondaryButton: .cancel(Text(language.text("common.ok")))
                 )
@@ -1037,12 +1061,14 @@ private struct PatchProjectDetailView: View {
                     )
                 }
             } catch {
+                let detail = error.localizedDescription
                 await MainActor.run {
                     isWorking = false
                     actionAlert = PatchStoreAlert(
                         titleKey: "common.failed",
                         messageKey: "patch.error.apply",
-                        offersAccessCacheReset: SandboxAccess.backend == .worseQuery
+                        offersAccessCacheReset: SandboxAccess.backend == .worseQuery,
+                        errorDetail: detail
                     )
                 }
             }
@@ -1067,6 +1093,16 @@ private struct PatchProjectDetailView: View {
                 )
             }
         }
+    }
+
+    /// Copies the raw error description to the clipboard so the user can
+    /// share it for remote diagnosis without having to screenshot.
+    private func copyErrorDetail(_ detail: String) {
+        let report = """
+        Backend: \(SandboxAccess.backend.displayName)
+        Error: \(detail)
+        """
+        UIPasteboard.general.string = report
     }
 
     private func prepareExport() {
@@ -1153,11 +1189,13 @@ private struct PatchProjectDetailView: View {
                     )
                 }
             } catch {
+                let detail = error.localizedDescription
                 await MainActor.run {
                     isWorking = false
                     actionAlert = PatchStoreAlert(
                         titleKey: "common.failed",
-                        messageKey: "patch.error.restore"
+                        messageKey: "patch.error.restore",
+                        errorDetail: detail
                     )
                 }
             }
@@ -1188,9 +1226,10 @@ private struct PatchProjectDetailView: View {
                     )
                 }
             } catch {
+                let detail = error.localizedDescription
                 await MainActor.run {
                     isWorking = false
-                    actionAlert = PatchStoreAlert(titleKey: "common.failed", messageKey: "patch.error.restore")
+                    actionAlert = PatchStoreAlert(titleKey: "common.failed", messageKey: "patch.error.restore", errorDetail: detail)
                 }
             }
         }
@@ -1223,12 +1262,14 @@ private struct PatchProjectDetailView: View {
                     )
                 }
             } catch {
+                let detail = error.localizedDescription
                 await MainActor.run {
                     isWorking = false
                     actionAlert = PatchStoreAlert(
                         titleKey: "common.failed",
                         messageKey: "patch.error.reset",
-                        offersAccessCacheReset: SandboxAccess.backend == .worseQuery
+                        offersAccessCacheReset: SandboxAccess.backend == .worseQuery,
+                        errorDetail: detail
                     )
                 }
             }
