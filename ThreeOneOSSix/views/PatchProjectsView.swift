@@ -874,9 +874,9 @@ private struct PatchProjectDetailView: View {
     private var toggleCard: some View {
         HStack(spacing: 12) {
             HStack(spacing: 12) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(AppTheme.accent)
+                BulletShape()
+                    .fill(AppTheme.accent)
+                    .frame(width: 11, height: 22)
                     .frame(width: 44, height: 44)
                     .background(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -1633,4 +1633,36 @@ private struct PatchActivityView: UIViewControllerRepresentable {
         _ uiViewController: UIActivityViewController,
         context: Context
     ) {}
+}
+
+/// Icono de bala (proyectil) dibujado a mano: punta redondeada arriba,
+/// cuerpo recto y una franja de base. Toma el color de la app.
+struct BulletShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let w = rect.width, h = rect.height
+        let tipH = h * 0.38
+        let bandY = h * 0.80
+        // Cuerpo con punta (ojiva)
+        p.move(to: CGPoint(x: rect.minX, y: rect.minY + tipH))
+        p.addCurve(
+            to: CGPoint(x: rect.midX, y: rect.minY),
+            control1: CGPoint(x: rect.minX, y: rect.minY + tipH * 0.45),
+            control2: CGPoint(x: rect.minX + w * 0.28, y: rect.minY + h * 0.04)
+        )
+        p.addCurve(
+            to: CGPoint(x: rect.maxX, y: rect.minY + tipH),
+            control1: CGPoint(x: rect.maxX - w * 0.28, y: rect.minY + h * 0.04),
+            control2: CGPoint(x: rect.maxX, y: rect.minY + tipH * 0.45)
+        )
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + bandY - h * 0.04))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.minY + bandY - h * 0.04))
+        p.closeSubpath()
+        // Base (separada por un pequeño hueco)
+        p.addRoundedRect(
+            in: CGRect(x: rect.minX, y: rect.minY + bandY, width: w, height: h - bandY),
+            cornerSize: CGSize(width: 1.5, height: 1.5)
+        )
+        return p
+    }
 }
