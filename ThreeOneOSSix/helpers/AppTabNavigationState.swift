@@ -10,6 +10,8 @@ enum AppSection: Int, CaseIterable, Identifiable {
     case cleaner
     case wallpapers
     case backup
+    /// Se añade al final para no cambiar los rawValue ya guardados.
+    case patches2
 
     var id: Int { rawValue }
 }
@@ -20,12 +22,13 @@ extension AppSection {
         case .home: return "tab.features"
         case .new: return "tab.new"
         case .sources: return "tab.sources"
-        case .installed: return "tab.installed"
+        case .installed: return "home.card.patches"
         case .files: return "tab.files"
         case .search: return "tab.search"
         case .cleaner: return "tab.cleaner"
         case .wallpapers: return "tab.wallpapers"
         case .backup: return "tab.backup"
+        case .patches2: return "home.card.patches2"
         }
     }
 
@@ -34,12 +37,13 @@ extension AppSection {
         case .home: return "square.grid.2x2.fill"
         case .new: return "clock.fill"
         case .sources: return "shippingbox.fill"
-        case .installed: return "tray.full.fill"
+        case .installed: return "square.stack.3d.up.fill"
         case .files: return "folder.fill"
         case .search: return "magnifyingglass"
         case .cleaner: return "sparkles"
         case .wallpapers: return "photo.on.rectangle.angled"
         case .backup: return "externaldrive.badge.timemachine"
+        case .patches2: return "bolt.fill"
         }
     }
 }
@@ -107,10 +111,10 @@ struct FeatureVisibility: Equatable {
     }
 
     var visibleSections: [AppSection] {
-        // Fixed product shape: 功能 / 文件 / 搜索 / 清理 / 备份. Wallpapers,
-        // repository and patch entry points live inside the feature hub
-        // instead of the tab bar.
-        [.home, .files, .search, .cleaner, .backup]
+        // Barra visible: solo Patch Projects y PATCHES 2.0. Las demás secciones
+        // (Features, Files, Search, Cleaner, Backup) siguen en el código pero ya
+        // no se muestran en la barra.
+        [.installed, .patches2]
     }
 
     func isVisible(_ section: AppSection) -> Bool {
@@ -151,7 +155,7 @@ struct AppTabNavigationState: Equatable {
     mutating func reconcileSelection(with visibility: FeatureVisibility) {
         guard let selectedSection = AppSection(rawValue: selectedTab),
               visibility.isVisible(selectedSection) else {
-            selectedTab = AppSection.home.rawValue
+            selectedTab = visibility.visibleSections.first?.rawValue ?? AppSection.home.rawValue
             return
         }
     }
