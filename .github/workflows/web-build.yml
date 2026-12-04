@@ -36,6 +36,26 @@ on:
         description: "Categorías a incluir (nombres separados por |; vacío = todas; __none__ = ninguna)"
         required: false
         default: ""
+      license_title:
+        description: "Título de la pantalla de licencia"
+        required: false
+        default: ""
+      license_subtitle:
+        description: "Subtítulo de la pantalla de licencia"
+        required: false
+        default: ""
+      license_button:
+        description: "Texto del botón de licencia"
+        required: false
+        default: ""
+      community_text:
+        description: "Texto del botón de comunidad"
+        required: false
+        default: ""
+      security_text:
+        description: "Texto del badge de seguridad"
+        required: false
+        default: ""
       requested_by:
         description: "Quién lo pidió desde el panel"
         required: false
@@ -80,6 +100,11 @@ jobs:
           LOGO_PATH: ${{ inputs.logo_path }}
           ASSETS_DIR: ${{ inputs.assets_ref != '' && '_assets' || '' }}
           PATCHES: ${{ inputs.patches }}
+          LICENSE_TITLE: ${{ inputs.license_title }}
+          LICENSE_SUBTITLE: ${{ inputs.license_subtitle }}
+          LICENSE_BUTTON: ${{ inputs.license_button }}
+          COMMUNITY_TEXT: ${{ inputs.community_text }}
+          SECURITY_TEXT: ${{ inputs.security_text }}
         run: |
           python3 - <<'PY'
           #!/usr/bin/env python3
@@ -93,6 +118,11 @@ jobs:
           discord = os.environ.get("DISCORD_LINK", "").strip()
           icon_path = os.environ.get("ICON_PATH", "").strip()
           logo_path = os.environ.get("LOGO_PATH", "").strip()
+          license_title = os.environ.get("LICENSE_TITLE", "").strip()
+          license_subtitle = os.environ.get("LICENSE_SUBTITLE", "").strip()
+          license_button = os.environ.get("LICENSE_BUTTON", "").strip()
+          community_text = os.environ.get("COMMUNITY_TEXT", "").strip()
+          security_text = os.environ.get("SECURITY_TEXT", "").strip()
           # Carpeta donde está el checkout de la rama de assets ("." = la misma del código)
           assets_dir = os.environ.get("ASSETS_DIR", "").strip() or "."
 
@@ -121,6 +151,10 @@ jobs:
                   sys.exit(f"ERROR: no pude aplicar '{label}' en {path} (¿cambió el código?)")
               write(path, new)
               print(f"OK {label}")
+
+
+          def escape_swift(v):
+              return v.replace("\\", "\\\\").replace('"', '\\"')
 
 
           if app_name:
@@ -170,6 +204,22 @@ jobs:
 
           # Categorías: deja en BundledPatches/ solo los archivos elegidos en el panel
           # (se comparan por nombre, sin la extensión). Vacío = no se toca nada.
+          screen_fields = [
+              ("LICENSE_TITLE",    license_title,    "title",         "titulo de licencia"),
+              ("LICENSE_SUBTITLE", license_subtitle, "subtitle",      "subtitulo de licencia"),
+              ("LICENSE_BUTTON",   license_button,   "buttonText",    "boton de licencia"),
+              ("COMMUNITY_TEXT",   community_text,   "communityText", "texto de comunidad"),
+              ("SECURITY_TEXT",    security_text,    "securityText",  "texto de seguridad"),
+          ]
+          for env_key, value, swift_field, label in screen_fields:
+              if value:
+                  if len(value) > 100 or re.search(r"[\x00-\x1f]", value):
+                      sys.exit(f"ERROR: {env_key} invalido (max. 100 caracteres, sin saltos de linea)")
+                  esc = escape_swift(value)
+                  pattern = rf'static let {swift_field}\s*=\s*"[^"]*"'
+                  repl = f'static let {swift_field:<14s} = "{esc}"'
+                  sub_once(GATE, pattern, repl, label)
+
           patches_raw = os.environ.get("PATCHES", "").strip()
           if patches_raw:
               folder = "BundledPatches"
