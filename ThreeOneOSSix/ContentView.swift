@@ -42,7 +42,7 @@ struct ContentView: View {
             initialValue: arguments.contains("--simulate-settings")
         )
 #else
-        _tabNavigation = State(initialValue: AppTabNavigationState())
+        _tabNavigation = State(initialValue: AppTabNavigationState(selectedTab: AppSection.installed.rawValue))
 #endif
     }
 
@@ -201,6 +201,14 @@ struct ContentView: View {
             CleanerView(onOpenSettings: openSettings)
         case .backup:
             BackupTabView()
+        case .patches2:
+            PatchProjectsView(
+                onOpenSettings: openSettings,
+                onOpenLogs: openLogs,
+                namespace: .fast,
+                navigationTitleOverride: language.text("home.card.patches2")
+            )
+            .environmentObject(patchStoreFast)
         case .wallpapers:
             WallpaperLabView(
                 onOpenSettings: openSettings,
@@ -237,7 +245,7 @@ struct ContentView: View {
         let selected = AppSection(rawValue: tabNavigation.selectedTab)
         return selected.flatMap {
             featureVisibility.isVisible($0) ? $0 : nil
-        } ?? .home
+        } ?? .installed
     }
 
     private func openSettings() {
