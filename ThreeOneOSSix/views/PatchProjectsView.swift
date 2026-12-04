@@ -108,13 +108,12 @@ struct PatchProjectsView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                AppSearchField(
-                    text: $searchText,
-                    prompt: language.text("installed.search"),
-                    clearLabel: language.text("common.clear")
-                )
-                Divider()
                 List {
+                    Section {
+                        headerCard
+                            .listRowBackground(rowCardBackground)
+                            .listRowSeparator(.hidden)
+                    }
                     if !hasLocalContent && (store.isBusy || isImportingWallpapers) {
                         loadingState
                             .listRowSeparator(.hidden)
@@ -125,11 +124,6 @@ struct PatchProjectsView: View {
                         searchEmptyState
                             .listRowSeparator(.hidden)
                     } else {
-                        Section {
-                            headerCard
-                                .listRowBackground(rowCardBackground)
-                                .listRowSeparator(.hidden)
-                        }
                         if !filteredItems.isEmpty {
                             Section(language.text("patch.title")) {
                                 ForEach(filteredItems) { item in
@@ -170,11 +164,6 @@ struct PatchProjectsView: View {
                             }
                         }
                     }
-                    if cleanerEnabled {
-                        Section(language.text("repository.utilities")) {
-                            cleanerRow
-                        }
-                    }
                 }
                 .listStyle(.insetGrouped)
                 .scrollContentBackground(.hidden)
@@ -190,45 +179,7 @@ struct PatchProjectsView: View {
                     .ignoresSafeArea()
                 )
             }
-            .navigationTitle(navigationTitleOverride ?? language.text("tab.installed"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Menu {
-                        Button {
-                            showCreate = true
-                        } label: {
-                            Label(language.text("patch.new"), systemImage: "doc.badge.plus")
-                        }
-                        Button {
-                            showImporter = true
-                        } label: {
-                            Label(language.text("patch.import"), systemImage: "square.and.arrow.down")
-                        }
-                        Button {
-                            showWallpaperImporter = true
-                        } label: {
-                            Label(
-                                language.text("wallpaper.import"),
-                                systemImage: "photo.badge.plus"
-                            )
-                        }
-                    } label: {
-                        if store.isBusy || isImportingWallpapers {
-                            ProgressView()
-                        } else {
-                            Image(systemName: "plus")
-                        }
-                    }
-                    .disabled(store.isBusy || isImportingWallpapers)
-                    .accessibilityLabel(language.text("patch.add"))
-                }
-                AppUtilityToolbar(
-                    language: language,
-                    onOpenSettings: onOpenSettings,
-                    onOpenLogs: onOpenLogs
-                )
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showImporter) {
                 FileDocumentPicker(
                     allowedContentTypes: PatchPackagePickerPolicy.allowedContentTypes,
@@ -483,7 +434,7 @@ struct PatchProjectsView: View {
     }
 
     private var headerCard: some View {
-        HStack(alignment: .top) {
+        HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(AppBranding.name.uppercased())
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
@@ -494,26 +445,78 @@ struct PatchProjectsView: View {
                     .foregroundStyle(.white)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
-                Text(language.text(namespace == .fast ? "home.card.patches2_detail" : "home.card.patches_detail"))
-                    .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.6))
-                    .padding(.top, 2)
             }
             Spacer(minLength: 8)
-            Image(systemName: "bolt.shield.fill")
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(AppTheme.accent)
-                .frame(width: 52, height: 52)
-                .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(AppTheme.accent.opacity(0.14))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(AppTheme.accent.opacity(0.25), lineWidth: 1)
-                )
+            addMenu
+            settingsMenu
         }
         .padding(18)
+    }
+
+    private func headerButtonIcon(_ systemName: String) -> some View {
+        Image(systemName: systemName)
+            .font(.system(size: 18, weight: .semibold))
+            .foregroundStyle(AppTheme.accent)
+            .frame(width: 44, height: 44)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(AppTheme.accent.opacity(0.14))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(AppTheme.accent.opacity(0.25), lineWidth: 1)
+            )
+    }
+
+    private var addMenu: some View {
+        Menu {
+            Button {
+                showCreate = true
+            } label: {
+                Label(language.text("patch.new"), systemImage: "doc.badge.plus")
+            }
+            Button {
+                showImporter = true
+            } label: {
+                Label(language.text("patch.import"), systemImage: "square.and.arrow.down")
+            }
+            Button {
+                showWallpaperImporter = true
+            } label: {
+                Label(
+                    language.text("wallpaper.import"),
+                    systemImage: "photo.badge.plus"
+                )
+            }
+        } label: {
+            if store.isBusy || isImportingWallpapers {
+                ProgressView()
+                    .frame(width: 44, height: 44)
+            } else {
+                headerButtonIcon("plus")
+            }
+        }
+        .disabled(store.isBusy || isImportingWallpapers)
+        .accessibilityLabel(language.text("patch.add"))
+    }
+
+    private var settingsMenu: some View {
+        Menu {
+            Button(action: onOpenSettings) {
+                Label(language.text("settings.title"), systemImage: "gearshape")
+            }
+            Button(action: onOpenLogs) {
+                Label(language.text("accessibility.open_logs"), systemImage: "apple.terminal")
+            }
+            Button {
+                NotificationCenter.default.post(name: .openSandboxDiagnostics, object: nil)
+            } label: {
+                Label(language.text("sandbox.diag.title"), systemImage: "stethoscope")
+            }
+        } label: {
+            headerButtonIcon("gearshape")
+        }
+        .accessibilityLabel(language.text("accessibility.open_settings"))
     }
 
     private var emptyState: some View {
@@ -814,7 +817,7 @@ private struct PatchProjectDetailView: View {
         } message: {
             Text(language.text("patch.reset_confirm_message"))
         }
-        .alert(item: $actionAlert) { alert in
+        .alert(item: visibleAlert) { alert in
             if alert.offersAccessCacheReset {
                 return Alert(
                     title: Text(language.text(alert.titleKey)),
@@ -901,14 +904,27 @@ private struct PatchProjectDetailView: View {
         )
     }
 
+    /// En la fila con interruptor el éxito se ve en el propio interruptor, así
+    /// que no se muestra el aviso "Listo"; los errores sí.
+    private var visibleAlert: Binding<PatchStoreAlert?> {
+        Binding(
+            get: { (compact && actionAlert?.titleKey == "common.done") ? nil : actionAlert },
+            set: { actionAlert = $0 }
+        )
+    }
+
     private var toggleBinding: Binding<Bool> {
         Binding(
             get: { receipt != nil },
             set: { turnOn in
+                guard !isWorking else { return }
+                // Sin confirmación previa: encender aplica y apagar restaura.
+                // (Si algún archivo cambió desde que se aplicó, restaurar sí
+                // pregunta antes de pisarlo.)
                 if turnOn {
-                    showApplyConfirmation = true
+                    apply()
                 } else {
-                    showRestoreConfirmation = true
+                    prepareRestore()
                 }
             }
         )

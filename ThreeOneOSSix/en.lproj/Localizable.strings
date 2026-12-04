@@ -753,7 +753,7 @@
 "home.section.apps" = "Apps & Patches";
 "home.section.data" = "Data & Tools";
 "home.section.about" = "About";
-"home.card.patches" = "Patch Projects";
+"home.card.patches" = "Functions";
 "home.card.patches_detail" = "Create, import and apply .3106 patches";
 "home.card.patches2" = "PATCHES 2.0";
 "home.card.patches2_detail" = "Fast apply/restore, no backup snapshot (3105-style)";

@@ -753,7 +753,7 @@
 "home.section.apps" = "应用与补丁";
 "home.section.data" = "数据与工具";
 "home.section.about" = "关于";
-"home.card.patches" = "补丁工程";
+"home.card.patches" = "功能";
 "home.card.patches_detail" = "创建、导入与应用 .3106 补丁";
 "home.card.patches2" = "PATCHES 2.0";
 "home.card.patches2_detail" = "快速应用/恢复，无备份快照（3105 方式）";
