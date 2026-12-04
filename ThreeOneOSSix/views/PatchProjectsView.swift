@@ -1061,15 +1061,51 @@ private struct PatchProjectDetailView: View {
                     )
                 }
             } catch {
-                let detail = error.localizedDescription
-                await MainActor.run {
-                    isWorking = false
-                    actionAlert = PatchStoreAlert(
-                        titleKey: "common.failed",
-                        messageKey: "patch.error.apply",
-                        offersAccessCacheReset: SandboxAccess.backend == .worseQuery,
-                        errorDetail: detail
-                    )
+                // Deep repair: automatically attempt a full sandbox repair
+                // and retry the operation once before surfacing the error.
+                if SandboxAccess.backend == .worseQuery {
+                    let repair = SandboxAccess.deepRepair()
+                    if repair.repaired {
+                        // Retry after successful repair
+                        do {
+                            let retryProject = item.summary.schemaVersion >= 2 && item.canInspectContents
+                                ? try PatchProjectLibrary.synchronizeWorkspace(item: item, namespace: namespace)
+                                : baseProject
+                            _ = try DevicePatchService.apply(project: retryProject, namespace: namespace)
+                            await MainActor.run {
+                                store.reload()
+                                isWorking = false
+                                actionAlert = PatchStoreAlert(
+                                    titleKey: "common.done",
+                                    messageKey: "patch.applied_after_repair"
+                                )
+                            }
+                            return
+                        } catch {
+                            // Retry also failed — fall through to show error
+                        }
+                    }
+                    let detail = error.localizedDescription
+                    await MainActor.run {
+                        isWorking = false
+                        actionAlert = PatchStoreAlert(
+                            titleKey: "common.failed",
+                            messageKey: "patch.error.apply",
+                            offersAccessCacheReset: true,
+                            errorDetail: detail,
+                            suggestsReinstall: repair.suggestReinstall
+                        )
+                    }
+                } else {
+                    let detail = error.localizedDescription
+                    await MainActor.run {
+                        isWorking = false
+                        actionAlert = PatchStoreAlert(
+                            titleKey: "common.failed",
+                            messageKey: "patch.error.apply",
+                            errorDetail: detail
+                        )
+                    }
                 }
             }
         }
@@ -1189,14 +1225,54 @@ private struct PatchProjectDetailView: View {
                     )
                 }
             } catch {
-                let detail = error.localizedDescription
-                await MainActor.run {
-                    isWorking = false
-                    actionAlert = PatchStoreAlert(
-                        titleKey: "common.failed",
-                        messageKey: "patch.error.restore",
-                        errorDetail: detail
-                    )
+                if SandboxAccess.backend == .worseQuery {
+                    let repair = SandboxAccess.deepRepair()
+                    if repair.repaired {
+                        do {
+                            let retryInspection = try DevicePatchService.inspectRestore(receipt: receipt, namespace: namespace)
+                            if retryInspection.changedTargets.isEmpty {
+                                try DevicePatchService.restore(receipt: receipt, namespace: namespace)
+                                await MainActor.run {
+                                    isWorking = false
+                                    actionAlert = PatchStoreAlert(
+                                        titleKey: "common.done",
+                                        messageKey: "patch.restored_after_repair"
+                                    )
+                                }
+                                return
+                            } else {
+                                await MainActor.run {
+                                    isWorking = false
+                                    restoreChangedPaths = retryInspection.changedTargets.map(\.displayPath)
+                                    showChangedRestoreConfirmation = true
+                                }
+                                return
+                            }
+                        } catch {
+                            // Retry also failed
+                        }
+                    }
+                    let detail = error.localizedDescription
+                    await MainActor.run {
+                        isWorking = false
+                        actionAlert = PatchStoreAlert(
+                            titleKey: "common.failed",
+                            messageKey: "patch.error.restore",
+                            offersAccessCacheReset: true,
+                            errorDetail: detail,
+                            suggestsReinstall: repair.suggestReinstall
+                        )
+                    }
+                } else {
+                    let detail = error.localizedDescription
+                    await MainActor.run {
+                        isWorking = false
+                        actionAlert = PatchStoreAlert(
+                            titleKey: "common.failed",
+                            messageKey: "patch.error.restore",
+                            errorDetail: detail
+                        )
+                    }
                 }
             }
         }
@@ -1226,10 +1302,41 @@ private struct PatchProjectDetailView: View {
                     )
                 }
             } catch {
-                let detail = error.localizedDescription
-                await MainActor.run {
-                    isWorking = false
-                    actionAlert = PatchStoreAlert(titleKey: "common.failed", messageKey: "patch.error.restore", errorDetail: detail)
+                if SandboxAccess.backend == .worseQuery {
+                    let repair = SandboxAccess.deepRepair()
+                    if repair.repaired {
+                        do {
+                            try DevicePatchService.restore(
+                                receipt: receipt,
+                                allowChangedTargets: allowChangedTargets,
+                                namespace: namespace
+                            )
+                            await MainActor.run {
+                                isWorking = false
+                                actionAlert = PatchStoreAlert(titleKey: "common.done", messageKey: "patch.restored_after_repair")
+                            }
+                            return
+                        } catch {
+                            // Retry also failed
+                        }
+                    }
+                    let detail = error.localizedDescription
+                    await MainActor.run {
+                        isWorking = false
+                        actionAlert = PatchStoreAlert(
+                            titleKey: "common.failed",
+                            messageKey: "patch.error.restore",
+                            offersAccessCacheReset: true,
+                            errorDetail: detail,
+                            suggestsReinstall: repair.suggestReinstall
+                        )
+                    }
+                } else {
+                    let detail = error.localizedDescription
+                    await MainActor.run {
+                        isWorking = false
+                        actionAlert = PatchStoreAlert(titleKey: "common.failed", messageKey: "patch.error.restore", errorDetail: detail)
+                    }
                 }
             }
         }
@@ -1262,15 +1369,48 @@ private struct PatchProjectDetailView: View {
                     )
                 }
             } catch {
-                let detail = error.localizedDescription
-                await MainActor.run {
-                    isWorking = false
-                    actionAlert = PatchStoreAlert(
-                        titleKey: "common.failed",
-                        messageKey: "patch.error.reset",
-                        offersAccessCacheReset: SandboxAccess.backend == .worseQuery,
-                        errorDetail: detail
-                    )
+                if SandboxAccess.backend == .worseQuery {
+                    let repair = SandboxAccess.deepRepair()
+                    if repair.repaired {
+                        do {
+                            try DevicePatchService.resetToAppliedState(
+                                receipt: receipt,
+                                project: project,
+                                namespace: namespace
+                            )
+                            await MainActor.run {
+                                isWorking = false
+                                actionAlert = PatchStoreAlert(
+                                    titleKey: "common.done",
+                                    messageKey: "patch.reset_after_repair"
+                                )
+                            }
+                            return
+                        } catch {
+                            // Retry also failed
+                        }
+                    }
+                    let detail = error.localizedDescription
+                    await MainActor.run {
+                        isWorking = false
+                        actionAlert = PatchStoreAlert(
+                            titleKey: "common.failed",
+                            messageKey: "patch.error.reset",
+                            offersAccessCacheReset: true,
+                            errorDetail: detail,
+                            suggestsReinstall: repair.suggestReinstall
+                        )
+                    }
+                } else {
+                    let detail = error.localizedDescription
+                    await MainActor.run {
+                        isWorking = false
+                        actionAlert = PatchStoreAlert(
+                            titleKey: "common.failed",
+                            messageKey: "patch.error.reset",
+                            errorDetail: detail
+                        )
+                    }
                 }
             }
         }

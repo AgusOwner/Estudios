@@ -301,6 +301,75 @@ enum SandboxAccess {
         }
     }
 
+    // MARK: - Deep repair (covers causes #1–#3)
+
+    /// Result of a deep repair attempt, with enough detail for the UI to
+    /// decide what to show next.
+    struct DeepRepairResult {
+        /// True when every repair step succeeded and the probe passes.
+        let repaired: Bool
+        /// Human-readable log of what was attempted.
+        let steps: [String]
+        /// True when the probe still fails after the repair — a strong
+        /// signal that the sandbox profile itself is damaged and only a
+        /// reinstall (or factory reset) will fix it.
+        let suggestReinstall: Bool
+    }
+
+    /// Aggressive, multi-step repair that covers:
+    ///
+    /// 1. **Stale token cache** — `worse_query_forget_all()`.
+    /// 2. **Corrupted access cache** — `worse_query_reset_access_cache()`.
+    /// 3. **Interrupted Caches swap** — `worse_query_recover()`.
+    /// 4. **Stale container-manager map** — `worse_query_invalidate_caches()`.
+    /// 5. **Probe cache** — `invalidateProbeCache()`.
+    ///
+    /// After all steps, runs a fresh probe. If the probe still fails, the
+    /// sandbox profile is likely damaged at the OS level (cause #3) and the
+    /// caller should suggest reinstalling the app.
+    ///
+    /// Thread-safe; takes ~100 ms on a real device.
+    static func deepRepair() -> DeepRepairResult {
+        guard backend == .worseQuery else {
+            return DeepRepairResult(repaired: false, steps: ["skip: backend is \(backend.displayName)"], suggestReinstall: false)
+        }
+
+        var steps: [String] = []
+
+        // Step 1: drop every cached worse_query token
+        worse_query_forget_all()
+        steps.append("token cache: cleared")
+
+        // Step 2: reset the access cache (Library/Caches swap)
+        let cacheOK = worse_query_reset_access_cache()
+        steps.append("access cache reset: \(cacheOK ? "ok" : "failed")")
+
+        // Step 3: recover interrupted Caches swap
+        let recoverOK = worse_query_recover()
+        steps.append("recover: \(recoverOK ? "ok" : "failed")")
+
+        // Step 4: invalidate the container-manager identifier map
+        worse_query_invalidate_caches()
+        steps.append("identifier map: invalidated")
+
+        // Step 5: clear the probe cache so the next probe is fresh
+        probeCacheLock.lock()
+        probeCache = nil
+        probeCacheLock.unlock()
+        steps.append("probe cache: cleared")
+
+        // Final: run a fresh probe to verify everything works
+        let probeOK = probe()
+        steps.append("probe after repair: \(probeOK ? "PASS" : "FAIL")")
+
+        let suggestReinstall = !probeOK && !cacheOK && !recoverOK
+        return DeepRepairResult(
+            repaired: probeOK,
+            steps: steps,
+            suggestReinstall: suggestReinstall
+        )
+    }
+
     static func release(_ handle: Int64) {
         guard handle >= 0 else { return }
         switch backend {

@@ -221,6 +221,10 @@
 "patch.error.apply_reset_failed" = "Could not reset the access cache. Try again, or restart the app.";
 "patch.error.detail_label" = "Technical detail:";
 "patch.error.copy_detail" = "Copy Detail";
+"patch.error.suggest_reinstall" = "Automatic repair could not fix the sandbox. Try deleting and reinstalling the app — this is less drastic than a factory reset and usually resolves persistent sandbox issues.";
+"patch.applied_after_repair" = "The sandbox was automatically repaired and the patch was applied successfully.";
+"patch.restored_after_repair" = "The sandbox was automatically repaired and the originals were restored successfully.";
+"patch.reset_after_repair" = "The sandbox was automatically repaired and the files were reset successfully.";
 "patch.error.restore" = "The originals could not be restored safely. No unverified target was overwritten.";
 "patch.error.reset" = "The files could not be reset to the applied package state. Any partial writes were rolled back.";
 "patch.error.invalid_import_link" = "This patch import link is invalid. Use a secure HTTPS link to a .3106 package.";

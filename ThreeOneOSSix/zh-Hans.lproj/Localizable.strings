@@ -221,6 +221,10 @@
 "patch.error.apply_reset_failed" = "访问缓存重置失败，请重试或重启应用。";
 "patch.error.detail_label" = "技术详情：";
 "patch.error.copy_detail" = "复制详情";
+"patch.error.suggest_reinstall" = "自动修复无法修复沙盒。请尝试删除并重新安装应用 — 这比恢复出厂设置影响小，通常能解决持续的沙盒问题。";
+"patch.applied_after_repair" = "沙盒已自动修复，补丁已成功应用。";
+"patch.restored_after_repair" = "沙盒已自动修复，原始文件已成功恢复。";
+"patch.reset_after_repair" = "沙盒已自动修复，文件已成功重置。";
 "patch.error.restore" = "无法安全恢复原始文件。未覆盖任何未经验证的目标。";
 "patch.error.reset" = "无法将文件重置为应用时的软件包状态。所有部分写入均已回滚。";
 "patch.error.invalid_import_link" = "补丁导入链接无效。请使用指向 .3106 软件包的安全 HTTPS 链接。";
