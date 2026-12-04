@@ -210,6 +210,8 @@
 "patch.error.active_delete" = "이 패치가 아직 활성 상태입니다. 패키지를 삭제하기 전에 원본 파일을 복원하세요.";
 "patch.error.symlink" = "패치 대상은 심볼릭 링크를 통과할 수 없습니다.";
 "patch.error.apply" = "패치를 적용할 수 없습니다. 이전 쓰기는 모두 롤백되었습니다.";
+"patch.error.apply_reset_done" = "접근 캐시를 재설정했습니다. 패치를 다시 적용해 보세요.";
+"patch.error.apply_reset_failed" = "접근 캐시 재설정에 실패했습니다. 다시 시도하거나 앱을 재시작하세요.";
 "patch.error.restore" = "원본을 안전하게 복원할 수 없습니다. 검증되지 않은 대상은 덮어쓰지 않았습니다.";
 "patch.error.reset" = "파일을 적용된 패키지 상태로 재설정할 수 없습니다. 부분 쓰기는 롤백되었습니다.";
 "patch.error.invalid_import_link" = "이 패치 가져오기 링크가 유효하지 않습니다. .3106 패키지에 대한 보안 HTTPS 링크를 사용하세요.";

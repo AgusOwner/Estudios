@@ -216,6 +216,8 @@
 "patch.error.active_delete" = "This patch is still active. Restore its original files before deleting the package.";
 "patch.error.symlink" = "Patch targets cannot pass through symbolic links.";
 "patch.error.apply" = "The patch could not be applied. Any earlier writes were rolled back.";
+"patch.error.apply_reset_done" = "Access cache reset. Try applying the patch again.";
+"patch.error.apply_reset_failed" = "Could not reset the access cache. Try again, or restart the app.";
 "patch.error.restore" = "The originals could not be restored safely. No unverified target was overwritten.";
 "patch.error.reset" = "The files could not be reset to the applied package state. Any partial writes were rolled back.";
 "patch.error.invalid_import_link" = "This patch import link is invalid. Use a secure HTTPS link to a .3106 package.";
