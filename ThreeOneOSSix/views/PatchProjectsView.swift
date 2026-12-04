@@ -1367,9 +1367,8 @@ private struct PatchProjectDetailView: View {
         isWorking = true
         Task.detached(priority: .userInitiated) {
             do {
-                let inspection = try DevicePatchService.inspectRestore(receipt: receipt, namespace: namespace)
+                let inspection = try DevicePatchService.restoreIfUnchanged(receipt: receipt, namespace: namespace)
                 if inspection.changedTargets.isEmpty {
-                    try DevicePatchService.restore(receipt: receipt, namespace: namespace)
                     await MainActor.run {
                         isWorking = false
                         actionAlert = PatchStoreAlert(
@@ -1398,9 +1397,8 @@ private struct PatchProjectDetailView: View {
                     let repair = SandboxAccess.deepRepair()
                     if repair.repaired {
                         do {
-                            let retryInspection = try DevicePatchService.inspectRestore(receipt: receipt, namespace: namespace)
+                            let retryInspection = try DevicePatchService.restoreIfUnchanged(receipt: receipt, namespace: namespace)
                             if retryInspection.changedTargets.isEmpty {
-                                try DevicePatchService.restore(receipt: receipt, namespace: namespace)
                                 await MainActor.run {
                                     isWorking = false
                                     actionAlert = PatchStoreAlert(
