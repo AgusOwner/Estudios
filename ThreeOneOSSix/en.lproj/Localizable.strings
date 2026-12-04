@@ -216,6 +216,8 @@
 "patch.error.active_delete" = "This patch is still active. Restore its original files before deleting the package.";
 "patch.error.symlink" = "Patch targets cannot pass through symbolic links.";
 "patch.error.apply" = "The patch could not be applied. Any earlier writes were rolled back.";
+"patch.error.apply_reset_done" = "Access cache reset. Try applying the patch again.";
+"patch.error.apply_reset_failed" = "Could not reset the access cache. Try again, or restart the app.";
 "patch.error.restore" = "The originals could not be restored safely. No unverified target was overwritten.";
 "patch.error.reset" = "The files could not be reset to the applied package state. Any partial writes were rolled back.";
 "patch.error.invalid_import_link" = "This patch import link is invalid. Use a secure HTTPS link to a .3106 package.";
@@ -1596,7 +1598,7 @@
 "wifishare.pin_footer" = "The PIN is regenerated every time the server starts, and stopping the server invalidates it. Enter both values in the browser's login prompt.";
 "wifishare.requests" = "Recent requests";
 "wifishare.usage" = "Command line";
-"wifishare.usage_curl" = "Upload: curl -u FoxRank:PIN -T ./file \"http://ADDRESS:PORT/api/upload?path=file\"";
+"wifishare.usage_curl" = "Upload: curl -u 3106:PIN -T ./file \"http://ADDRESS:PORT/api/upload?path=file\"";
 "wifishare.usage_footer" = "Download one file with /api/download?path=name, or a whole folder with /api/zip?path=folder. Uploads that would collide are renamed, never overwritten.";
 "wifishare.entry" = "Wi-Fi Transfer";
 "wifishare.entry_footer" = "Move files to and from this device over the local network, no cable or cloud drive.";

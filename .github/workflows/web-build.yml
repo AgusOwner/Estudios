@@ -124,8 +124,12 @@ jobs:
 
 
           if app_name:
-              if len(app_name) > 40 or re.search(r"[\x00-\x1f]", app_name):
-                  sys.exit("ERROR: app_name inválido (máx. 40 caracteres, sin saltos de línea)")
+              if len(app_name) > 40 or re.search(r"[\x00-\x1f]", app_name) or "%" in app_name:
+                  # El "%" se prohíbe porque el nombre se inserta en textos de la app
+                  # (ver Localization.swift) que a veces llevan formato con %@ / %lld;
+                  # un "%" suelto ahí rompería ese formato. El panel web ya rechaza el
+                  # mismo carácter antes de llegar aquí; esto es el respaldo del lado CI.
+                  sys.exit("ERROR: app_name inválido (máx. 40 caracteres, sin saltos de línea ni '%')")
               xml = app_name.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
               # Solo cambia el nombre que se ve bajo el icono; PRODUCT_NAME NO se toca
               # (el paso de empaquetado busca FoxRank.app).

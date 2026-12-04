@@ -920,7 +920,17 @@ private struct PatchProjectDetailView: View {
             Text(language.text("patch.reset_confirm_message"))
         }
         .alert(item: $actionAlert) { alert in
-            Alert(
+            if alert.offersAccessCacheReset {
+                return Alert(
+                    title: Text(language.text(alert.titleKey)),
+                    message: Text(alert.message(language: language)),
+                    primaryButton: .default(Text(language.text("sandbox.diag.reset_access_cache"))) {
+                        resetAccessCache()
+                    },
+                    secondaryButton: .cancel(Text(language.text("common.ok")))
+                )
+            }
+            return Alert(
                 title: Text(language.text(alert.titleKey)),
                 message: Text(alert.message(language: language)),
                 dismissButton: .default(Text(language.text("common.ok")))
@@ -1029,8 +1039,32 @@ private struct PatchProjectDetailView: View {
             } catch {
                 await MainActor.run {
                     isWorking = false
-                    actionAlert = PatchStoreAlert(titleKey: "common.failed", messageKey: "patch.error.apply")
+                    actionAlert = PatchStoreAlert(
+                        titleKey: "common.failed",
+                        messageKey: "patch.error.apply",
+                        offersAccessCacheReset: SandboxAccess.backend == .worseQuery
+                    )
                 }
+            }
+        }
+    }
+
+    /// Same repair the Settings → Sandbox diagnostics button runs, offered
+    /// right from the "could not be applied / reset" failure alert so the
+    /// person doesn't have to go find it. Does not retry the patch itself —
+    /// the stale token is gone, but re-running `apply()` automatically here
+    /// would hide a second, unrelated failure behind a confusing alert loop.
+    private func resetAccessCache() {
+        isWorking = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            let ok = worse_query_reset_access_cache()
+            SandboxAccess.invalidateProbeCache()
+            DispatchQueue.main.async {
+                isWorking = false
+                actionAlert = PatchStoreAlert(
+                    titleKey: ok ? "common.done" : "common.failed",
+                    messageKey: ok ? "patch.error.apply_reset_done" : "patch.error.apply_reset_failed"
+                )
             }
         }
     }
@@ -1193,7 +1227,8 @@ private struct PatchProjectDetailView: View {
                     isWorking = false
                     actionAlert = PatchStoreAlert(
                         titleKey: "common.failed",
-                        messageKey: "patch.error.reset"
+                        messageKey: "patch.error.reset",
+                        offersAccessCacheReset: SandboxAccess.backend == .worseQuery
                     )
                 }
             }

@@ -5,11 +5,16 @@ struct PatchStoreAlert: Identifiable {
     let titleKey: String
     let messageKey: String
     var messageArgument: String?
+    /// Shows a second "Reset Access Cache" button alongside OK. Only set this
+    /// on the generic apply/reset failure alerts — those are the ones a stuck
+    /// worse_query access cache actually produces (see SandboxAccess.swift).
+    var offersAccessCacheReset: Bool = false
 
-    init(titleKey: String, messageKey: String, messageArgument: String? = nil) {
+    init(titleKey: String, messageKey: String, messageArgument: String? = nil, offersAccessCacheReset: Bool = false) {
         self.titleKey = titleKey
         self.messageKey = messageKey
         self.messageArgument = messageArgument
+        self.offersAccessCacheReset = offersAccessCacheReset
     }
 
     func message(language: AppLanguage) -> String {
