@@ -103,6 +103,7 @@
 "patch.new" = "新建补丁";
 "patch.import" = "导入 .3106 / .3105";
 "patch.export" = "导出 .3106";
+"patch.sandbox_diagnostics" = "沙盒诊断";
 "patch.edit" = "编辑";
 "patch.empty_title" = "没有补丁项目";
 "patch.empty_message" = "创建项目或导入 .3106 软件包。";
@@ -218,6 +219,8 @@
 "patch.error.apply" = "无法应用补丁。之前的所有写入均已回滚。";
 "patch.error.apply_reset_done" = "访问缓存已重置，请重新尝试应用补丁。";
 "patch.error.apply_reset_failed" = "访问缓存重置失败，请重试或重启应用。";
+"patch.error.detail_label" = "技术详情：";
+"patch.error.copy_detail" = "复制详情";
 "patch.error.restore" = "无法安全恢复原始文件。未覆盖任何未经验证的目标。";
 "patch.error.reset" = "无法将文件重置为应用时的软件包状态。所有部分写入均已回滚。";
 "patch.error.invalid_import_link" = "补丁导入链接无效。请使用指向 .3106 软件包的安全 HTTPS 链接。";

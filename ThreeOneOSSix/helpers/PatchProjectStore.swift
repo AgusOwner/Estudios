@@ -9,19 +9,30 @@ struct PatchStoreAlert: Identifiable {
     /// on the generic apply/reset failure alerts — those are the ones a stuck
     /// worse_query access cache actually produces (see SandboxAccess.swift).
     var offersAccessCacheReset: Bool = false
+    /// The raw error description from the underlying `Error`. Surfaced in the
+    /// alert message so the user can copy it for diagnosis instead of seeing
+    /// only the generic "could not be applied" text.
+    var errorDetail: String?
 
-    init(titleKey: String, messageKey: String, messageArgument: String? = nil, offersAccessCacheReset: Bool = false) {
+    init(titleKey: String, messageKey: String, messageArgument: String? = nil, offersAccessCacheReset: Bool = false, errorDetail: String? = nil) {
         self.titleKey = titleKey
         self.messageKey = messageKey
         self.messageArgument = messageArgument
         self.offersAccessCacheReset = offersAccessCacheReset
+        self.errorDetail = errorDetail
     }
 
     func message(language: AppLanguage) -> String {
+        var base: String
         if let messageArgument {
-            return language.text(messageKey, messageArgument)
+            base = language.text(messageKey, messageArgument)
+        } else {
+            base = language.text(messageKey)
         }
-        return language.text(messageKey)
+        if let errorDetail, !errorDetail.isEmpty {
+            base += "\n\n" + language.text("patch.error.detail_label") + "\n" + errorDetail
+        }
+        return base
     }
 }
 

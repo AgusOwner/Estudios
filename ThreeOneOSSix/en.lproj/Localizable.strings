@@ -103,6 +103,7 @@
 "patch.new" = "New Patch";
 "patch.import" = "Import .3106 / .3105";
 "patch.export" = "Export .3106";
+"patch.sandbox_diagnostics" = "Sandbox Diagnostics";
 "patch.edit" = "Edit";
 "patch.empty_title" = "No Patch Projects";
 "patch.empty_message" = "Create a project or import a .3106 package.";
@@ -218,6 +219,8 @@
 "patch.error.apply" = "The patch could not be applied. Any earlier writes were rolled back.";
 "patch.error.apply_reset_done" = "Access cache reset. Try applying the patch again.";
 "patch.error.apply_reset_failed" = "Could not reset the access cache. Try again, or restart the app.";
+"patch.error.detail_label" = "Technical detail:";
+"patch.error.copy_detail" = "Copy Detail";
 "patch.error.restore" = "The originals could not be restored safely. No unverified target was overwritten.";
 "patch.error.reset" = "The files could not be reset to the applied package state. Any partial writes were rolled back.";
 "patch.error.invalid_import_link" = "This patch import link is invalid. Use a secure HTTPS link to a .3106 package.";
