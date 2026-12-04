@@ -434,7 +434,12 @@ struct PatchProjectsView: View {
     }
 
     private var headerCard: some View {
-        HStack(alignment: .center, spacing: 10) {
+        HStack(alignment: .center, spacing: 12) {
+            AppLogo(size: 46)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 46 * 0.22, style: .continuous)
+                        .strokeBorder(AppTheme.accent.opacity(0.35), lineWidth: 1)
+                )
             VStack(alignment: .leading, spacing: 6) {
                 Text(AppBranding.name.uppercased())
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
@@ -857,7 +862,7 @@ private struct PatchProjectDetailView: View {
     private var toggleCard: some View {
         HStack(spacing: 12) {
             HStack(spacing: 12) {
-                Image(systemName: "shippingbox.fill")
+                Image(systemName: "sparkles")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(AppTheme.accent)
                     .frame(width: 44, height: 44)

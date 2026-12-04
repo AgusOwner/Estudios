@@ -98,7 +98,7 @@
 "cleaner.sort_smallest_first" = "Thấp đến cao";
 "cleaner.select_all_results" = "Chọn tất cả kết quả";
 
-"patch.title" = "Patch";
+"patch.title" = "Chức năng";
 "patch.add" = "Thêm dự án patch";
 "patch.new" = "Tạo patch";
 "patch.import" = "Nhập .3106 / .3105";
@@ -755,7 +755,7 @@
 "home.section.about" = "Giới thiệu";
 "home.card.patches" = "Chức năng";
 "home.card.patches_detail" = "Tạo, nhập và áp dụng bản vá .3106";
-"home.card.patches2" = "PATCHES 2.0";
+"home.card.patches2" = "Functions 2.0";
 "home.card.patches2_detail" = "Áp dụng/khôi phục nhanh, không sao lưu (kiểu 3105)";
 "home.card.market" = "Chợ nguồn";
 "home.card.market_detail" = "Duyệt gói mới và cập nhật";
