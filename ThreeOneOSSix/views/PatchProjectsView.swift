@@ -434,7 +434,8 @@ struct PatchProjectsView: View {
     }
 
     private var headerCard: some View {
-        HStack(alignment: .center, spacing: 10) {
+        HStack(alignment: .center, spacing: 12) {
+            headerLogo
             VStack(alignment: .leading, spacing: 6) {
                 Text(AppBranding.name.uppercased())
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
@@ -451,6 +452,22 @@ struct PatchProjectsView: View {
             settingsMenu
         }
         .padding(18)
+    }
+
+    /// Logo del panel (FoxRankLogo) tal cual: sin recuadro, sin marco ni fondo
+    /// propio. Si en la web se marcó "quitar fondo", el PNG ya es transparente
+    /// y solo se ve el dibujo; si no, se muestra la imagen como vino.
+    @ViewBuilder
+    private var headerLogo: some View {
+        if UIImage(named: "FoxRankLogo") != nil {
+            Image("FoxRankLogo")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 48, height: 48)
+                .accessibilityHidden(true)
+        } else {
+            AppLogo(size: 46)
+        }
     }
 
     private func headerButtonIcon(_ systemName: String) -> some View {
@@ -857,7 +874,7 @@ private struct PatchProjectDetailView: View {
     private var toggleCard: some View {
         HStack(spacing: 12) {
             HStack(spacing: 12) {
-                Image(systemName: "shippingbox.fill")
+                Image(systemName: "sparkles")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(AppTheme.accent)
                     .frame(width: 44, height: 44)

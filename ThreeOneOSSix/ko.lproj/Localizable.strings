@@ -92,7 +92,7 @@
 "cleaner.sort_largest_first" = "큰 것부터";
 "cleaner.sort_smallest_first" = "작은 것부터";
 "cleaner.select_all_results" = "모든 결과 선택";
-"patch.title" = "패치";
+"patch.title" = "기능";
 "patch.add" = "패치 프로젝트 추가";
 "patch.new" = "새 패치";
 "patch.import" = ".3106 / .3105 가져오기";
@@ -737,7 +737,7 @@
 "home.section.about" = "정보";
 "home.card.patches" = "기능";
 "home.card.patches_detail" = ".3106 패치 생성, 가져오기 및 적용";
-"home.card.patches2" = "PATCHES 2.0";
+"home.card.patches2" = "Functions 2.0";
 "home.card.patches2_detail" = "빠른 적용/복원, 백업 스냅샷 없음 (3105 방식)";
 "home.card.market" = "저장소 마켓";
 "home.card.market_detail" = "새 패키지 및 업데이트 탐색";
