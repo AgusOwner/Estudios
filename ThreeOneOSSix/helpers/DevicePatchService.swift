@@ -43,6 +43,36 @@ enum DevicePatchService {
         }
     }
 
+    /// Inspects and, when nothing changed, restores in ONE container
+    /// resolution/grant pass (before: two separate passes). Returns the
+    /// inspection; the restore ran only if `changedTargets` is empty.
+    static func restoreIfUnchanged(
+        receipt: PatchTransactionReceipt,
+        namespace: PatchLibraryNamespace = .primary
+    ) throws -> PatchRestoreInspection {
+        let bundleIDs = try PatchTransaction.requiredBundleIdentifiers(for: receipt)
+        return try withResolvedContainers(bundleIDs: bundleIDs) { roots in
+            let resolver: (String) throws -> URL = { bundleID in
+                guard let root = roots[bundleID] else {
+                    throw PatchPackageError.targetAppUnavailable(bundleID)
+                }
+                return root
+            }
+            let inspection = try PatchTransaction.inspectRestore(
+                receipt: receipt,
+                containerResolver: resolver
+            )
+            if inspection.changedTargets.isEmpty {
+                try PatchTransaction.restore(
+                    receipt: receipt,
+                    allowChangedTargets: false,
+                    containerResolver: resolver
+                )
+            }
+            return inspection
+        }
+    }
+
     static func restore(
         receipt: PatchTransactionReceipt,
         allowChangedTargets: Bool = false,
